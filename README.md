@@ -21,5 +21,6 @@ URL to the Paper: https://arxiv.org/abs/2604.05990
 
  -> The code files and xlsx files for the generation of the electricity and thermal demand time series is stored in the "Preprocessing" folder.
 
+
 ## Maps of Undividual System Configuration  
-![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/Isolated_North_Sea_new.svg)
+![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/Isolated_North_Sea_new.svg) ![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/Isolated_Europe_new.svg)
