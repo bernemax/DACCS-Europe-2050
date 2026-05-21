@@ -1,0 +1,14 @@
+1) Collect time series for Temperatur & humidity from renewable ninja
+	- Temperatur in grad Celsius
+		- download country vise
+		- Use "MAP_NODE_Nuts2.xlsx" and "selection_temp_year.py" file to sort temperatur vaules for a specific year and each node into one new .xlsx file
+	- Humidity in kg/ kg - false described in downloaded .csv file (g/kg)
+		- download country vise
+		- Use "MAP_NODE_Nuts2.xlsx" and "selection_humidity_year.py" file to sort humidity vaules for a specific year and each node into one new .xlsx file
+		- convert humidity data from kg/kg to % using satturation values for temperatures  - "saettigungsfeuchte_-10_bis_45.xlsx" file contains the conversion data
+			- use "Convert_humidity_gkg_to_percent.py" file
+		
+2) Calculate EL & heat demand DAC using "DAC_Heat_EL_Demand.py" file
+
+3) Reduce time series to x-hourly using "Gleitende Mittelwerte.ipynb" file
+	
