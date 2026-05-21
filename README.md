@@ -3,7 +3,7 @@ This repository entails the code of the optimization model used in the paper: Di
 URL to the Paper: https://arxiv.org/abs/2604.05990
 
 
-To generate the node and weather specific electricity and thermal demand time series of the DAC units, follow the following steps:
+## To generate the node and weather specific electricity and thermal demand time series of the DAC units, follow the following steps:
 
 1) Collect time series for Temperatur & humidity from renewable ninja
 	- Temperatur in grad Celsius
@@ -20,3 +20,6 @@ To generate the node and weather specific electricity and thermal demand time se
 3) Reduce time series to x-hourly using "Gleitende Mittelwerte.ipynb" file
 
  -> The code files and xlsx files for the generation of the electricity and thermal demand time series is stored in the "Preprocessing" folder.
+
+## Maps of Undividual System Configuration  
+![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/Isolated_North_Sea_new.svg)
