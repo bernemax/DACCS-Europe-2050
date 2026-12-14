@@ -35,12 +35,12 @@ Carbon Storage Location: only North Sea (NS) or all possible locations in Europe
 
 ## DACCS Costs  
 ![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/DACCS_costs_scenarios.svg) 
-![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/DACCS_Cost_Components scenarios.svg) 
+![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/DACCS_Cost_Components_scenarios.svg) 
 
 ## Maps of Undividual System Configuration  
-![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/Isolated_North_Sea_New.svg) 
-![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/Isolated_Europe_New.svg)
-![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/Added_North_Sea_New.svg)
-![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/Added_Europe_New.svg)
-![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/Integrated_North_Sea_New.svg)
-![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/Integrated_Europe_New.svg)
+![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/CO2_IsNS_New.svg) 
+![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/CO2_IsEU_New.svg)
+![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/CO2_AdNS_New.svg)
+![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/CO2_AdEU_New.svg)
+![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/CO2_IgNS_New.svg)
+![](https://github.com/bernemax/DACCS-Europe-2050/blob/main/Figures/CO2_IgEU_New.svg)
