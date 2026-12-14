@@ -5,6 +5,7 @@ reliability  /1/
 store_cpf    /7/
 *base value for per unit calculation
 MVABase      /5/
+*500
 eff_PSP      /0.75/
 eff_Battery  /0.96/
 eff_EL       /0.60/
@@ -12,8 +13,14 @@ eff_OCGT     /0.60/
 
 LS_costs_1          /12000/
               
+*load shedding costs load type 2
+LS_costs_2          /3000/         
+* load shedding costs load type 3
+LS_costs_3          /12000/
+
 psp_cpf              /8/
-        
+      
+eps_c /0.0001/  
  
 *in millionen tonnen CO2
 CO2_capture_demand   /0/
@@ -54,6 +61,7 @@ load_share(n)                   electrical demand share per node
 *************************************lines & Pipes
 incidence(l,n)
 CycleMatrix(c,l)
+*H(l,n)
 B_sus(l)                        susceptance of existing lines in german Grid
 x_react(l)
 L_cap(l)                        max. power of each existing line (220 & 380)
@@ -127,6 +135,8 @@ FOM_conv(g)
 IC_bi(b)                        investment costs battery inverter in EUR per kW
 IC_bs(b)                        investment costs battery storage in EUR per kWh
 IC_ren(ren)
+*IC_SMR(SMR)
+*Var_SMR(SMR)
 
 IC_hel(h)                
 IC_hs(h)
@@ -172,8 +182,10 @@ set=ship                        rng=sets!AE2                            rdim=1 c
 set=c                           rng=sets!AG2                            rdim=1 cDim=0
 
 
-set=Map_send_L                  rng=Mapping!A2:B290                     rdim=2 cDim=0
-set=Map_res_L                   rng=Mapping!D2:E290                     rdim=2 cDim=0
+set=Map_send_AC                 rng=Mapping!A2:B290                     rdim=2 cDim=0
+set=Map_res_AC                  rng=Mapping!D2:E290                     rdim=2 cDim=0
+set=Map_send_DC                 rng=Mapping!BX2:BY290                   rdim=2 cDim=0
+set=Map_res_DC                  rng=Mapping!CA2:CB290                   rdim=2 cDim=0
 set=Map_send_P                  rng=Mapping!G2:H275                     rdim=2 cDim=0
 set=Map_res_P                   rng=Mapping!J2:K275                     rdim=2 cDim=0
 set=Map_Ren_node                rng=Mapping!M2:N336                     rdim=2 cDim=0
@@ -219,10 +231,10 @@ par=af_off_wind_up              rng=Off_Wind_CF!A2:CD8763               rDim=1 c
 $offecho
 
 $onUNDF
-$call   gdxxrw Data.xlsx @TEP.txt
-$GDXin  Data.gdx
+$call   gdxxrw Data_2h.xlsx @TEP.txt
+$GDXin  Data_2h.gdx
 $load   n, l, AC_l, DC_l, g, ren, s, b, h, p, DAC, CS, HP, ship,c
-$load   Map_send_L, Map_res_L, Map_send_P, Map_res_P
+$load   Map_send_AC, Map_res_AC,Map_send_DC, Map_res_DC, Map_send_P, Map_res_P
 $load   Map_Ren_node, MapS, MapG, Map_battery, Map_Hydrogen, Map_CS, Map_DAC,  MAP_HP
 $load   Map_Biomass, Map_Nuclear, Map_PV, Map_wind, Map_Onwind, Map_Offwind, Map_send_Ship, Map_res_Ship
 $load   load, Grid_tech, Gen_conv, HP_UP, Gen_ren, battery_up, hydrogen_up
@@ -237,10 +249,6 @@ $offUNDF
 *par=UP_SMR                      rng=Generators!K1:M130                  rDim=1 cdim=1
 *####################################subset definitions & initialization #############################
 
-Map_Grid(l,n)$(Map_send_L(l,n)) = yes
-;
-Map_Grid(l,n)$(Map_res_L(l,n)) = yes
-;
 
 biomass(g)  =    Gen_conv(g,'tech')  = 1
 ;
@@ -275,15 +283,17 @@ load(t,n)           = load(t,n)/1000
 *******************************************CO2**************************************
 
 *GWh th /1000t CO2
-DAC_heat_demand(DAC,t) = Dac_heat_up(t,DAC)
+DAC_heat_demand(DAC,t) = Dac_heat_up(t,DAC) * 1
 ;
 COP(t,HP) = (T_Heat_Dac/(T_Heat_Dac - T_Ambient(t,HP))) * 0.5
 ;
 COP_HP(HP,t) = COP(t,HP)
 ;
 *GWh /1000t CO2
-DAC_EL_demand(DAC,t)  = Dac_el_up(t,DAC)
+DAC_EL_demand(DAC,t)  = Dac_el_up(t,DAC) * 1
 ;
+*DAC_EL_demand(t,DAC) =  DAC_EL_need(DAC) +  DAC_heat_demand(DAC) / COP_HP(t,DAC)
+*;
 
 * CO2 emissions of industry in t/h
 *CC_Ind(IND,t) = (CC_IND_up(IND, 'ETS emissions 2015') *Share_IND_CC) / 8760
@@ -298,9 +308,20 @@ CC_Ind(t,n) = (CC_IND_up(n, 'ETS emissions 2015')) / 8760
 CC_Ind(t,n) = CC_Ind(t,n) /1000
 ;
 *****************************************prices*************************************
-
+*Fc_conv(OCGT,t)      =          priceup(t,'gas')
+*;
+*Fc_conv(CCGT,t)      =          priceup(t,'gas')
+*;
 Fc_conv(nuc,t)      =          priceup(t,'nuclear')
 ;
+*Fc_conv(oil,t)      =          priceup(t,'oil')
+*;
+*Fc_conv(coal,t)     =          priceup(t,'coal')
+*;
+*Fc_conv(lig,t)      =          priceup(t,'lignite')
+*;
+*Fc_conv(biomass,t)  =          priceup(t,'biomass')
+*;
 
 *CO2_costs(t)        =          priceup(t,'CO2')
 *;
@@ -311,9 +332,7 @@ B_sus(l)            =         Grid_tech(l,'Susceptance')
 ;
 x_react(l)          =         Grid_tech(l,'reactance pu')
 ;
-incidence(l,n)      =          Map_Grid(l,n)
-;
-L_cap(l)            =          Grid_tech(l,'L_cap') 
+L_cap(l)            =         Grid_tech(l,'L_cap') 
 ;
 *from MW to GW
 L_cap(l)            =          L_cap(l)/1000
@@ -331,16 +350,27 @@ Eff_conv(g)         =          Gen_conv(g,'efficiency')
 ;
 Eff_hydro(s)        =          Gen_Hydro(s,'eff_disp')
 ;
-
+*Co2_content(g)      =          Gen_conv(g,'CO2')
+*;
+*su_fact(g)          =          Gen_conv(g,'su_fact')
+*;
+*depri_costs(g)      =          Gen_conv(g,'depri_costs')
+*;
+*fuel_start(g)       =          Gen_conv(g,'fuel_start')
+*;
 *From MW to GW
 MAX_CAP_REN(ren)   =          Gen_ren (ren,'Max_cap') / 1000
 ;
 MAX_CAP_CS(cs)     =           CS_UP(cs,'Max Stor in Mt/y') 
 ;
-FOM_conv(g)        =  Gen_conv(g,'Annual costs in EUR') 
+FOM_conv(g)        =         Gen_conv(g,'Annual costs in EUR') 
 ;
 ************************************availability************************************
 
+*af_hydro(t,ror)                       =          round(availup_hydro(t,'ror'),2)
+*;
+*af_hydro(t,psp)                       =          round(availup_hydro(t,'psp'),2)
+*;
 Inflow_reservoir(Reservoir,t)          =          round(availup_hydro(t,reservoir),2)
 ;
 af_PV(ren,t)                          =          round(af_PV_up(t,ren),2)
@@ -353,7 +383,10 @@ af_wind(ren,t)                        =          af_on_wind(ren,t) + af_off_wind
 ;
 *************************************Investments************************************
 *from EUR / MW to  EUR / GW
-
+*IC_SMR(SMR)        = Up_SMR(SMR,'Annualised Costs in EUR/MW') * 1000
+*;
+*Var_SMR(SMR)       = Up_SMR(SMR,'Fuel in EUR/MWHel') *1000
+*;
 IC_HP(HP)          = HP_UP(HP, 'Annual Costs in EUR/MWth') * 1000
 ;
 IC_ren(ren)       =    Gen_ren(ren,'IC costs in EUR/ MW') *1000
@@ -374,14 +407,20 @@ IC_line(l)         =   Grid_tech(l,'annualised investment costs') *1000
 
 
 * EUR/ t CO2 / h/a 
-IC_Pipe(p)          = Pipe_up(p,'71 mio t CO2/a')
+IC_Pipe(p)          = Pipe_up(p,'71 mio t CO2/a') 
 ;
+*IC_Pipe_30(p)       = Pipe_up(p,'30t Co2/h')
+*;
+*IC_Pipe_80(p)       = Pipe_up(p,'80t Co2/h')
+*;
+*IC_Pipe_120(p)      = Pipe_up(p,'120t Co2/h')
+*;
 Fix_OM_costs_Pipe(p)=  Pipe_up(p,'Fixed O&M Costs')
 ;
 Trans_cost_ship(ship) = ship_up(ship,'transport cost in EUR/t')
 ;
 * EUR/ t CO2 / a
-IC_DAC(DAC)         =   DAC_up(Dac,'cost DAC EUR/tCO2/h')
+IC_DAC(DAC)         =   DAC_up(Dac,'cost DAC EUR/tCO2/h') 
 ;
 Fix_OM_costs_DAC(DAC) =   DAC_up(Dac,'Fixed O&M EUR/tCO2/h')
 ;
@@ -429,8 +468,21 @@ IC_Pipe(p)      = IC_Pipe(p)/1000
 ;
 Fix_OM_costs_Pipe(p) = Fix_OM_costs_Pipe(p)/1000
 ;
+Trans_cost_ship(ship) = Trans_cost_ship(ship)/1000
+;
+*IC_Pipe_30(p)       = IC_Pipe_30(p)/1000
+*;
+*IC_Pipe_80(p)       = IC_Pipe_80(p)/1000
+*;
+*IC_Pipe_120(p)      = IC_Pipe_120(p)/1000
+*;
 
-
+Cap_CO2_pipe_30(p)  = 30/1000
+;
+Cap_CO2_pipe_80(p)  = 80/1000
+;
+Cap_CO2_pipe_120(p) = 120/1000
+;
 *million EUR / 1000 t CO2/h/a
 IC_DAC(DAC)     = IC_DAC(DAC)/1000
 ;
@@ -453,6 +505,12 @@ scale_IND           = 8760
 ;
 *************************************Variable and OM Costs**********************
 *in EUR/ MWh
+LS_costs_1             =     LS_costs_1    
+;
+LS_costs_2             =     LS_costs_2    
+;
+LS_costs_3             =     LS_costs_3  
+;
 var_costs(biomass)     =     4.5 / 0.47   
 ;
 var_costs(nuc)         =     3 / 0.33  
@@ -468,6 +526,10 @@ FOM_costs_s(psp)         =    45000
 ******************************from EUR / MWh to Million EUR / GWh
 
 LS_costs_1             =     ((LS_costs_1   * 1000) / 1000000) * scale
+;
+LS_costs_2             =     ((LS_costs_2   * 1000) / 1000000) * scale
+;
+LS_costs_3             =     ((LS_costs_3   * 1000) / 1000000) * scale
 ;
 *from Mw to GW
 FOM_costs_s(s)       =        FOM_costs_s(s) * 1000 / 1000000
